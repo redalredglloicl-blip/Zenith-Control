@@ -97,7 +97,7 @@ try:
     STEP[0] = "record_path"
     log("step:", STEP[0], flow.record_path())
     if TEST:
-        log("TEST OK: DISPLAY_NAME + all mDNS ways + PiP server ready. No pairing attempted.")
+        log("TEST OK: DISPLAY_NAME + unicast to 127.0.0.1:5353 only + PiP server ready. No pairing attempted.")
         STOP.set()
         sys.exit(0)
     def on_event(kind, value=None):
@@ -120,7 +120,7 @@ try:
         except Exception as e:
             log("open PiP page manually in Safari: http://127.0.0.1:8765", repr(e))
     threading.Thread(target=open_pip, daemon=True).start()
-    STEP[0] = "fresh pairing flow, advertising Zenith Control via all mDNS ways"
+    STEP[0] = "fresh pairing flow, advertising Zenith Control via unicast to 127.0.0.1:5353 only"
     log("step:", STEP[0])
     log("Look for 'Zenith Control' in Developer Mode. Keep PiP running.")
     try:
