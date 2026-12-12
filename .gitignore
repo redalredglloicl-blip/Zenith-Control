@@ -1,0 +1,9 @@
+# لا ترفع pairing أو الرموز أبدًا
+pairing.json
+pairing
+*.pairing
+*.b64
+Zenith-Control-export/
+.env
+*.key
+*.pem
