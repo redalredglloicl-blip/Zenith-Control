@@ -1,10 +1,10 @@
-# Zenith-Control pairing v6: siboot pairing-only, DISPLAY_NAME Zenith Control, all mDNS ways, PiP keepalive.
+# Zenith-Control pairing v7: siboot pairing-only, DISPLAY_NAME Zenith Control, unicast to 127.0.0.1:5353 Bonjour responder only (no multicast/WiFi announcement), PiP keepalive.
 import sys, threading, time
 START = time.time()
 STEP = ["starting"]
 STOP = threading.Event()
 def log(*a):
-    print("[Zenith v6]", *a, flush=True)
+    print("[Zenith v7]", *a, flush=True)
 def heartbeat():
     while not STOP.wait(10):
         log("alive", int(time.time() - START), "s step:", STEP[0])
@@ -83,7 +83,10 @@ try:
     log("step:", STEP[0], "from", found)
     from siboot.pairing import flow, ways
     flow.DISPLAY_NAME = "Zenith Control"
-    ways.DEFAULT = tuple(ways.WAYS.keys())
+    ways.WAYS["uni-loopback"] = ("unicast to Bonjour responder at 127.0.0.1:5353", dict(family=4, dest="127.0.0.1", connect=True))
+    _destinations = ways.Way.destinations
+    ways.Way.destinations = lambda self: [("127.0.0.1", 5353)] if self.id == "uni-loopback" else _destinations(self)
+    ways.DEFAULT = ("uni-loopback",)
     log("DISPLAY_NAME:", flow.DISPLAY_NAME)
     log("mDNS all methods:", ways.DEFAULT)
     try:
@@ -149,7 +152,7 @@ try:
 except SystemExit:
     raise
 except Exception:
-    print("[Zenith v6] ERROR step:", STEP[0], flush=True)
+    print("[Zenith v7] ERROR step:", STEP[0], flush=True)
     traceback.print_exc()
     sys.exit(1)
 finally:
